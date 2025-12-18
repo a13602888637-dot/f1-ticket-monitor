@@ -61,8 +61,9 @@ def save_global_config():
 # ================= 3. 业务逻辑函数 =================
 
 def send_wxpusher(token, uid, count, seat_name, task_name, buy_url):
-    """发送微信通知"""
+    """发送微信通知（带调试反馈）"""
     if not token or not uid:
+        st.error("❌ 发送失败：Token 或 UID 为空")
         return False
         
     content = f"""
@@ -81,10 +82,18 @@ def send_wxpusher(token, uid, count, seat_name, task_name, buy_url):
         "uids": [uid]
     }
     try:
-        requests.post(url, json=data, timeout=3)
-        return True
-    except:
-        return False
+        resp = requests.post(url, json=data, timeout=5)
+        res_json = resp.json()
+        
+        # WxPusher 成功码是 1000
+        if res_json.get('code') == 1000:
+            return True, "发送成功"
+        else:
+            # 返回具体错误信息，例如“用户未关注应用”
+            error_msg = res_json.get('msg', '未知错误')
+            return False, f"API报错: {error_msg}"
+    except Exception as e:
+        return False, f"网络异常: {str(e)}"
 
 def check_ticket(task):
     """单次查询逻辑"""
@@ -151,6 +160,22 @@ with st.sidebar:
             st.session_state.wx_uid = new_uid
             save_global_config()
             st.toast("Token已自动保存")
+            # --- 新增：测试按钮 ---
+        st.markdown("---")
+        if st.button("📨 发送测试消息"):
+            if not st.session_state.wx_token or not st.session_state.wx_uid:
+                st.error("请先填写并保存 Token 和 UID")
+            else:
+                success, msg = send_wxpusher(
+                    st.session_state.wx_token, 
+                    st.session_state.wx_uid, 
+                    99, "测试区域", "功能测试", "https://www.baidu.com"
+                )
+                if success:
+                    st.success("✅ 测试成功！请查看微信")
+                    st.toast("微信消息已发送", icon="📨")
+                else:
+                    st.error(f"❌ 发送失败：{msg}")
 
     st.divider()
     
