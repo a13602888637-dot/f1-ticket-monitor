@@ -21,10 +21,10 @@ CONFIG_FILE = "config.json"
 
 # 默认配置
 DEFAULT_CONFIG = {
-    "wx_appid": "",
-    "wx_secret": "",
-    "wx_template_id": "",
-    "wx_openids": "", # 多个ID用逗号分隔
+    "wx_appid": "wx40bca91a4c5fde5a",
+    "wx_secret": "54c2332e7bf40470193e729d9188c59",
+    "wx_template_id": "_Ab9lUpLP8uz5sWTHtbLtXZCRo1Fyc5yCKx-MPbT2Q",
+    "wx_openids": "ofzOS2PpGnKk2eCoTW2FxdZagWTU", "ofzOS2JzRAwLRNmmofopZUHAOsU8"# 多个ID用逗号分隔
     "tasks": [
         {
             "id": "default_f1_k_sat",
